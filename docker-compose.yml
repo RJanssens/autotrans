@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: autotrans-postgres
+    environment:
+      POSTGRES_DB: autotrans
+      POSTGRES_USER: autotrans
+      POSTGRES_PASSWORD: autotrans
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - autotrans-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autotrans"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0.1
+    container_name: autotrans-keycloak
+    command: start-dev
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: autotrans
+      KC_DB_PASSWORD: autotrans
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HOSTNAME_STRICT: false
+      KC_HTTP_ENABLED: true
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autotrans-network
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+
+networks:
+  autotrans-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  keycloak_data:

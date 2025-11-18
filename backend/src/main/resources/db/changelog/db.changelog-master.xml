@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="1" author="autotrans">
+        <createTable tableName="user_profiles">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="keycloak_user_id" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="username" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="translation_limit" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="characters_used" type="BIGINT" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="api_keys">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="key_value" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="user_profile_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_api_key_user_profile"
+                             references="user_profiles(id)"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="active" type="BOOLEAN" defaultValue="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_used_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <createTable tableName="translation_logs">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_profile_id" type="BIGINT">
+                <constraints foreignKeyName="fk_translation_log_user_profile"
+                             references="user_profiles(id)"/>
+            </column>
+            <column name="api_key_id" type="BIGINT">
+                <constraints foreignKeyName="fk_translation_log_api_key"
+                             references="api_keys(id)"/>
+            </column>
+            <column name="source_language" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_language" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="character_count" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="translation_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_name" type="VARCHAR(255)"/>
+            <column name="timestamp" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="successful" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="error_message" type="TEXT"/>
+        </createTable>
+
+        <createIndex tableName="translation_logs" indexName="idx_translation_logs_user_profile_id">
+            <column name="user_profile_id"/>
+        </createIndex>
+
+        <createIndex tableName="translation_logs" indexName="idx_translation_logs_timestamp">
+            <column name="timestamp"/>
+        </createIndex>
+
+        <createIndex tableName="api_keys" indexName="idx_api_keys_user_profile_id">
+            <column name="user_profile_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
